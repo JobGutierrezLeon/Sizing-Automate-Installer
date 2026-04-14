@@ -8,22 +8,32 @@ import model.EsquemaModel;
 
 public class ScriptExecutor {
 
+	private Process procesoActual;
+	
 	public boolean ejecutarScript(File script, EsquemaModel esquema, LogCallbackI log) {
 		
 		try {
 			
 			String comando = construirComando(script, esquema);
-			log.log("Comando: " + comando);
-			log.log("Ejecutando: " + script.getName());
+			//log.log("Comando: " + comando);
+			//log.log("Ejecutando: " + script.getName());
 			
-			Process proceso = Runtime.getRuntime().exec(comando);
+			//Guardamos el proceso para poder detener
+			procesoActual = Runtime.getRuntime().exec(comando);
+			Process proceso = procesoActual;
 			
 			BufferedReader reader = new BufferedReader(new InputStreamReader(proceso.getInputStream()));
 			
 			String linea;
 			boolean error = false;
 			
+			//Cortar ejecucion si lo cancelan
 			while ((linea = reader.readLine()) != null) {
+				
+				if (Thread.currentThread().isInterrupted()) {
+					log.log("Proceso interrumpido.");
+					return false;
+				}
 				
 				log.log(linea);
 				
@@ -57,6 +67,20 @@ public class ScriptExecutor {
 				+ esquema.getTns()
 				+ " @\"" + script.getAbsolutePath() + "\"";
 		
+	}
+
+	public void detenerProceso() {
+		try {
+			if (procesoActual != null && procesoActual.isAlive()) {
+				procesoActual.destroy(); //Proceso normal
+				Thread.sleep(500);
+				if (procesoActual.isAlive()) {
+					procesoActual.destroyForcibly(); //Fuerza la kill de proceso
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 	}
 	
 }

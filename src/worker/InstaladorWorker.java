@@ -42,13 +42,19 @@ public class InstaladorWorker extends SwingWorker<Void, String>{
             return null;
         }
 
-        publish("Conexiones OK");
+        //publish("Conexiones OK");
 
         int totalScripts = calcularTotalScripts();
         int ejecutados = 0;
 
         for (EsquemaModel esquema : lista) {
 
+        	//Validar cancelacion en loops
+        	if (isCancelled()) {
+				publish("Proceso cancelado por el usuario.");
+				return null;
+			}
+        	
             File installFile = new File(rutaCho,
                     "DBObjects/" + esquema.getServidor().toLowerCase() +
                     "/" + esquema.getEsquema() +
@@ -63,6 +69,11 @@ public class InstaladorWorker extends SwingWorker<Void, String>{
 
             for (String script : scripts) {
 
+            	if (isCancelled()) {
+            	    publish("Cancelado durante ejecución.");
+            	    return null;
+				}
+            	
                 String limpio = script.startsWith("\\") ? script.substring(1) : script;
                 limpio = limpio.replace("/", "\\");
 
@@ -78,6 +89,10 @@ public class InstaladorWorker extends SwingWorker<Void, String>{
                 publish("Ejecutando (" + ejecutados + "/" + totalScripts + "): " + fileScript.getName());
 
                 boolean okScript = scriptExecutor.ejecutarScript(fileScript, esquema, log);
+                if (isCancelled()) {
+                    publish("Cancelado después de script.");
+                    return null;
+				}
 
                 int progress = (int) ((ejecutados * 100.0) / totalScripts);
                 setProgress(progress);
@@ -120,6 +135,12 @@ public class InstaladorWorker extends SwingWorker<Void, String>{
 
     @Override
     protected void done() {
+    	
+    	if (isCancelled()) {
+    	    log.log("Ejecucion cancelada por el ususario.");
+    	    return;
+		}
+    	
         try {
             get();
             log.log("Instalación finalizada correctamente.");

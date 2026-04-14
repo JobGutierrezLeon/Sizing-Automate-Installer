@@ -65,6 +65,11 @@ public class VentanaInstallerJFrame extends JFrame{
     
     private JButton btnEjecutar;
     
+    //Boton detener
+    private InstaladorWorker worker;
+    
+    private JButton btnDetener;
+    
     public VentanaInstallerJFrame() {
     	
     	inicializarTNS();
@@ -243,14 +248,19 @@ public class VentanaInstallerJFrame extends JFrame{
         JPanel botones = new JPanel();
 
         btnEjecutar = new JButton("Ejecutar");
+        btnEjecutar.addActionListener(e -> iniciarEjecucion());
+        
         JButton btnSimular = new JButton("Simular");
-        JButton btnDetener = new JButton("Detener");
-
+        
+        
+        btnDetener = new JButton("Detener");
+        btnDetener.addActionListener(e -> detenerEjecucion());
+        
         botones.add(btnEjecutar);
         botones.add(btnSimular);
         botones.add(btnDetener);
 
-        btnEjecutar.addActionListener(e -> iniciarEjecucion());
+        
         
         progressBar = new JProgressBar(0,100);
         progressBar.setStringPainted(true);
@@ -266,6 +276,14 @@ public class VentanaInstallerJFrame extends JFrame{
 
         return panel;
 		
+	}
+
+	private void detenerEjecucion() {
+		if(worker != null && !worker.isDone()) {
+			log("Deteniendo ejecución...");
+			worker.cancel(true);
+			scriptExecutor.detenerProceso();
+		}
 	}
 
 	private void iniciarEjecucion() {
@@ -285,7 +303,7 @@ public class VentanaInstallerJFrame extends JFrame{
 	    progressBar.setValue(0);
 	    lblEstadoBar.setText("Iniciando...");
 
-	    InstaladorWorker worker = new InstaladorWorker(
+	    worker = new InstaladorWorker(
 	        lista,
 	        rutaField.getText(),
 	        scriptService,

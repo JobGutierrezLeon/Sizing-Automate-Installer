@@ -27,9 +27,6 @@ public class ScriptService {
 				scripts.add(linea);
 			}
 			
-			log.log("Scripts encontrados: " + scripts.size());
-			
-			
 		} catch (Exception e){
 			log.log("Error leyendo INSTALL: " + e.getMessage());
 		}

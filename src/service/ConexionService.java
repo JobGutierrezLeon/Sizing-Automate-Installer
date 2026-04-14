@@ -8,7 +8,6 @@ import util.DBUtil;
 public class ConexionService {
 	
 	public boolean validarConexiones(List<EsquemaModel> esquemas, LogCallbackI log) {
-		log.log("Validando conexiones...");
 		
 		for (EsquemaModel esquema : esquemas) {
 			if (esquema.getTns() == null) {
@@ -26,7 +25,7 @@ public class ConexionService {
 				return false;
 			}
 			
-			log.log("Hay conexión: " + esquema.getEsquema());
+			//log.log("Hay conexión: " + esquema.getEsquema());
 		}
 		
 		return true;
